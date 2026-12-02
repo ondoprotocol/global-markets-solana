@@ -178,6 +178,15 @@ pub enum RoleType {
     /// user limits, as the user's first trade would. Cannot set limits.
     /// Granted and revoked only by the program upgrade authority.
     InitializerRoleOndoUser,
+
+    /// Initialize/configure the USDY instant manager, pause/resume its minting and
+    /// redemption, and manage USDY pauser assignments.
+    /// Granted and revoked only by the program upgrade authority.
+    AdminRoleUSDYManager,
+
+    /// Pause USDY instant minting or redemption. Resuming requires `AdminRoleUSDYManager`.
+    /// Delegated administrator: `AdminRoleUSDYManager`.
+    PauserRoleUSDYManager,
 }
 
 impl RoleType {
@@ -202,6 +211,8 @@ impl RoleType {
     pub const ADMIN_ROLE_WHITELIST: &[u8] = b"AdminRoleWhitelist";
     pub const UPDATE_MULTIPLIER_ROLE: &[u8] = b"UpdateMultiplierRole";
     pub const UPDATE_METADATA_ROLE: &[u8] = b"UpdateMetadataRole";
+
+    // OIP Roles
     pub const PAUSER_ROLE_PORTFOLIO_TOKEN_FACTORY: &[u8] = b"PauserRolePortfolioTokenFactory";
     pub const ADMIN_ROLE_PORTFOLIO_TOKEN_FACTORY: &[u8] = b"AdminRolePortfolioTokenFactory";
     pub const PAUSER_ROLE_PORTFOLIO_TOKEN_MANAGER: &[u8] = b"PauserRolePortfolioTokenManager";
@@ -215,6 +226,10 @@ impl RoleType {
     pub const ADMIN_ROLE_USER_LIMIT: &[u8] = b"AdminRoleUserLimit";
     pub const DEPLOYER_ROLE_TOKEN_FACTORY: &[u8] = b"DeployerRoleTokenFactory";
     pub const INITIALIZER_ROLE_ONDO_USER: &[u8] = b"InitializerRoleOndoUser";
+
+    // USDY Roles
+    pub const ADMIN_ROLE_USDY_MANAGER: &[u8] = b"AdminRoleUSDYManager";
+    pub const PAUSER_ROLE_USDY_MANAGER: &[u8] = b"PauserRoleUSDYManager";
 
     pub const fn seed(&self) -> &'static [u8] {
         match self {
@@ -252,6 +267,8 @@ impl RoleType {
             RoleType::AdminRoleUserLimit => Self::ADMIN_ROLE_USER_LIMIT,
             RoleType::DeployerRoleTokenFactory => Self::DEPLOYER_ROLE_TOKEN_FACTORY,
             RoleType::InitializerRoleOndoUser => Self::INITIALIZER_ROLE_ONDO_USER,
+            RoleType::AdminRoleUSDYManager => Self::ADMIN_ROLE_USDY_MANAGER,
+            RoleType::PauserRoleUSDYManager => Self::PAUSER_ROLE_USDY_MANAGER,
         }
     }
 }

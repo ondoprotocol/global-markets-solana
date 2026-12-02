@@ -4,6 +4,7 @@ pub mod portfolio_token_manager;
 pub mod token_manager;
 pub mod usdc_swap_context;
 pub mod usdon_swap_context;
+pub mod usdy_instant_manager;
 
 pub use admin::*;
 pub use close_attestation_account::*;
@@ -11,6 +12,7 @@ pub use portfolio_token_manager::*;
 pub use token_manager::*;
 pub use usdc_swap_context::*;
 pub use usdon_swap_context::*;
+pub use usdy_instant_manager::*;
 
 use anchor_spl::associated_token::spl_associated_token_account::solana_program::program::{
     invoke, invoke_signed,

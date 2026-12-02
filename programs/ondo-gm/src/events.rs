@@ -200,3 +200,131 @@ pub struct UserRemovedFromWhitelist {
     pub user: Pubkey,
     pub removed_by: Pubkey,
 }
+
+/// Event emitted when a USDY instant manager is initialized
+/// Fields:
+/// - mint: The USDY mint the manager issues and redeems
+/// - decimals: The decimals of the USDY mint
+/// - token_program: The token program that owns the USDY mint
+/// - oracle: The oracle account that prices USDY
+/// - minimum_rwa_price: The USDY price floor, in USD with 18 decimals
+/// - minimum_deposit_usd: The smallest deposit accepted, in USD with 9 decimals
+/// - minimum_redemption_usd: The smallest redemption accepted, in USD with 9 decimals
+#[event]
+pub struct USDYInstantManagerInitialized {
+    pub mint: Pubkey,
+    pub decimals: u8,
+    pub token_program: Pubkey,
+    pub oracle: Pubkey,
+    pub minimum_rwa_price: u128,
+    pub minimum_deposit_usd: u64,
+    pub minimum_redemption_usd: u64,
+}
+
+/// Event emitted when the USDY minimum deposit and redemption are updated
+/// Fields:
+/// - mint: The USDY mint whose manager was updated
+/// - old_deposit: The previous minimum deposit, in USD with 9 decimals
+/// - new_deposit: The new minimum deposit, in USD with 9 decimals
+/// - old_redemption: The previous minimum redemption, in USD with 9 decimals
+/// - new_redemption: The new minimum redemption, in USD with 9 decimals
+#[event]
+pub struct USDYMinimumsSet {
+    pub mint: Pubkey,
+    pub old_deposit: u64,
+    pub new_deposit: u64,
+    pub old_redemption: u64,
+    pub new_redemption: u64,
+}
+
+/// Event emitted when the USDY price floor is updated
+/// Fields:
+/// - mint: The USDY mint whose manager was updated
+/// - old_minimum_rwa_price: The previous price floor, in USD with 18 decimals
+/// - new_minimum_rwa_price: The new price floor, in USD with 18 decimals (0 disables it)
+#[event]
+pub struct USDYMinimumRwaPriceSet {
+    pub mint: Pubkey,
+    pub old_minimum_rwa_price: u128,
+    pub new_minimum_rwa_price: u128,
+}
+
+/// Event emitted when USDY minting or redemption is paused or resumed
+/// Fields:
+/// - mint: The USDY mint whose manager was updated
+/// - minting_paused: Whether minting is now paused
+/// - redemption_paused: Whether redemption is now paused
+/// - pauser: The address of the operator who performed the pause/resume action
+/// - old_minting_paused: Whether minting was paused before this action
+/// - old_redemption_paused: Whether redemption was paused before this action
+#[event]
+pub struct USDYPauseSet {
+    pub mint: Pubkey,
+    pub minting_paused: bool,
+    pub redemption_paused: bool,
+    pub pauser: Pubkey,
+    pub old_minting_paused: bool,
+    pub old_redemption_paused: bool,
+}
+
+/// Event emitted when the USDY mint and redemption fees are updated
+/// Fields:
+/// - mint: The USDY mint whose manager was updated
+/// - old_mint_bps: The previous mint fee, in basis points
+/// - new_mint_bps: The new mint fee, in basis points
+/// - old_redemption_bps: The previous redemption fee, in basis points
+/// - new_redemption_bps: The new redemption fee, in basis points
+#[event]
+pub struct USDYFeesSet {
+    pub mint: Pubkey,
+    pub old_mint_bps: u64,
+    pub new_mint_bps: u64,
+    pub old_redemption_bps: u64,
+    pub new_redemption_bps: u64,
+}
+
+/// Event emitted when a user mints USDY with USDC
+/// Fields:
+/// - mint: The USDY mint
+/// - minter: The user who deposited and received the USDY
+/// - rwa_amount: The USDY minted, in base units
+/// - deposit_token: The mint of the token deposited (USDC)
+/// - deposit_amount: The amount deposited, in deposit-token base units
+/// - deposit_usd_value: The gross USD value of the deposit, with 18 decimals
+/// - fee: The fee taken from the deposit, in USD with 18 decimals
+#[event]
+pub struct USDYMint {
+    pub mint: Pubkey,
+    pub minter: Pubkey,
+    pub rwa_amount: u64,
+    pub deposit_token: Pubkey,
+    pub deposit_amount: u64,
+    pub deposit_usd_value: u128,
+    pub fee: u128,
+}
+
+/// Event emitted when a user redeems USDY for USDC
+/// Fields:
+/// - mint: The USDY mint
+/// - redeemer: The user who redeemed the USDY and received the USDC
+/// - rwa_amount: The USDY redeemed, in base units
+/// - receiving_token: The mint of the token paid out (USDC)
+/// - receive_token_amount: The amount paid out after the fee, in receiving-token base units
+/// - redemption_usd_value: The gross USD value of the redemption, with 18 decimals
+/// - fee: The fee taken from the redemption, in USD with 18 decimals
+/// - retained_token_amount: The receiving token kept back from the gross
+///   redemption value, in receiving-token base units:
+///   `floor(redemption_usd_value / 1e12) - receive_token_amount`. Unlike `fee`
+///   it absorbs the payout's rounding, so it is `fee / 1e12` rounded either
+///   down or up.
+#[event]
+pub struct USDYRedemption {
+    pub mint: Pubkey,
+    pub redeemer: Pubkey,
+    pub rwa_amount: u64,
+    pub receiving_token: Pubkey,
+    pub receive_token_amount: u64,
+    pub redemption_usd_value: u128,
+    pub fee: u128,
+    pub retained_token_amount: u64,
+}

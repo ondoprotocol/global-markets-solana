@@ -174,7 +174,7 @@ pub struct USDonManagerAdmin<'info> {
 }
 
 impl<'info> USDonManagerAdmin<'info> {
-    /// Enable or disable the USDC oracle guard for GM and portfolio USDC trades
+    /// Enable or disable the USDC oracle guard for GM, portfolio and USDY USDC trades
     /// # Arguments
     /// * `is_enabled` - Whether to enforce the USDC oracle guard
     /// # Returns

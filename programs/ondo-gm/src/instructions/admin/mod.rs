@@ -17,6 +17,7 @@ pub mod update_scaled_ui_multiplier;
 pub mod update_token_metadata;
 pub mod usdon;
 pub mod usdon_manager;
+pub mod usdy_instant_manager;
 pub mod user;
 pub mod whitelist;
 
@@ -39,5 +40,6 @@ pub use update_scaled_ui_multiplier::*;
 pub use update_token_metadata::*;
 pub use usdon::*;
 pub use usdon_manager::*;
+pub use usdy_instant_manager::*;
 pub use user::*;
 pub use whitelist::*;

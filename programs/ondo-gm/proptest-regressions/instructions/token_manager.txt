@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc e3eb4930191a6b6418fac922b8d57cd79a0be674a0d82f7560c5e04b5491cda7 # shrinks to usdc_price = 92233720369, usdon_price = 1, amount_in = 1, use_oracle = true
+cc 662fb9e61582c798c218290fae3151c86b3c295a83ceb74152b70b31e7677219 # shrinks to usdc_price = 60192761, usdon_price = 1, amount_in = 1, use_oracle = true
