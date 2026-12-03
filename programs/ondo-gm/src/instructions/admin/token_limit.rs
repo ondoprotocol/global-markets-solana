@@ -276,6 +276,7 @@ pub struct SetTokenLimit<'info> {
 impl<'info> SetTokenLimit<'info> {
     /// Set or update the token limit parameters for a GM Token, Portfolio Token, or USDon
     /// `None` leaves a setting unchanged; updated defaults apply to new OndoUser accounts.
+    /// Every call resets the token's mint and redemption usage to zero.
     /// # Arguments
     /// * `rate_limit` - The new global USD notional capacity per direction, scaled to 9 decimals
     /// * `limit_window` - The new time window for the rate limit in seconds, if provided
@@ -320,14 +321,12 @@ impl<'info> SetTokenLimit<'info> {
             self.token_limit.default_user_limit_window = Some(new_default_user_limit_window);
         }
 
-        // Initialize rate_used fields if they were previously None but limits are now set
+        // Reset usage whenever the limits are set. Usage decays lazily under whatever limit and
+        // window are stored when the next trade runs, so usage kept across a change would be
+        // decayed under settings that weren't in force when it accrued.
         if self.token_limit.rate_limit.is_some() && self.token_limit.limit_window.is_some() {
-            if self.token_limit.mint_capacity_used.is_none() {
-                self.token_limit.mint_capacity_used = Some(0);
-            }
-            if self.token_limit.redeem_capacity_used.is_none() {
-                self.token_limit.redeem_capacity_used = Some(0);
-            }
+            self.token_limit.mint_capacity_used = Some(0);
+            self.token_limit.redeem_capacity_used = Some(0);
         }
 
         // Emit event for token limit update

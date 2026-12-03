@@ -130,7 +130,8 @@ pub struct SetUserLimits<'info> {
 }
 
 impl<'info> SetUserLimits<'info> {
-    /// Set the rate limit and limit window for a specific user on one mint
+    /// Set the rate limit and limit window for a specific user on one mint.
+    /// Every call resets the user's mint and redemption usage to zero.
     /// # Arguments
     /// * `rate_limit` - Maximum USD notional per window, scaled to 9 decimals, per direction
     /// * `limit_window` - The new window in seconds; 0 uses the `TokenLimit` default user
@@ -154,13 +155,11 @@ impl<'info> SetUserLimits<'info> {
             }
         }
 
-        // Initialize rate_used fields if not already set
-        if self.ondo_user.mint_capacity_used.is_none() {
-            self.ondo_user.mint_capacity_used = Some(0);
-        }
-        if self.ondo_user.redeem_capacity_used.is_none() {
-            self.ondo_user.redeem_capacity_used = Some(0);
-        }
+        // Reset usage whenever the limits are set. Usage decays lazily under whatever limit and
+        // window are stored when the next trade runs, so usage kept across a change would be
+        // decayed under settings that weren't in force when it accrued.
+        self.ondo_user.mint_capacity_used = Some(0);
+        self.ondo_user.redeem_capacity_used = Some(0);
 
         // Emit event for rate limit set
         emit!(RateLimitUserSet {

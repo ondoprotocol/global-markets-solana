@@ -24,6 +24,13 @@ pub const USDC_MINT: Pubkey = pubkey!("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTD
 #[cfg(feature = "testnet")]
 pub const USDC_MINT: Pubkey = pubkey!("3Kyt2oSUoz3gKZNDpCptnW2URTX3ddp9nT1ytAwmUEaF");
 
+/// The live USDY mint. `initialize_usdy_instant_manager` accepts only this mint, so
+/// the manager cannot be pointed at any other classic SPL mint.
+#[cfg(feature = "mainnet")]
+pub const USDY_MINT: Pubkey = pubkey!("A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6");
+#[cfg(feature = "testnet")]
+pub const USDY_MINT: Pubkey = pubkey!("216BNq9D3gUcbTnw4A14NrG6yJkegG11ShHwQhroRgPY");
+
 /// 24 * 60 * 60 - Number of seconds in a day
 pub const SECONDS_PER_DAY: i64 = 86400; // 24 * 60 * 60
 
@@ -33,6 +40,9 @@ pub const SECONDS_PER_DAY: i64 = 86400; // 24 * 60 * 60
 pub const MINT_AUTHORITY_SEED: &[u8] = b"mint_authority";
 /// Seed for the portfolio mint authority PDA
 pub const PORTFOLIO_MINT_AUTHORITY_SEED: &[u8] = b"portfolio_mint_authority";
+/// Seed for the PDA that signs USDY mints as one member of the SPL Token multisig holding
+/// USDY's mint authority (it is not the mint authority itself)
+pub const USDY_MINT_AUTHORITY_SEED: &[u8] = b"usdy_mint_authority";
 /// Seed for OndoUser account PDA
 pub const ONDO_USER_SEED: &[u8] = b"OndoUser";
 /// Seed for TokenLimit account PDA
@@ -43,6 +53,8 @@ pub const USDON_MANAGER_STATE_SEED: &[u8] = b"usdon_manager";
 pub const GMTOKEN_MANAGER_STATE_SEED: &[u8] = b"gmtoken_manager";
 /// Seed for PortfolioTokenManager PDA
 pub const PORTFOLIO_TOKEN_MANAGER_STATE_SEED: &[u8] = b"portfolio_token_manager";
+/// Seed for USDYInstantManager PDA
+pub const USDY_INSTANT_MANAGER_STATE_SEED: &[u8] = b"usdy_instant_manager";
 /// Seed for Whitelist account PDA
 pub const WHITELIST_SEED: &[u8] = b"whitelist";
 /// Seed for oracle sanity check PDA
@@ -75,6 +87,8 @@ pub const SELL: u8 = 0x31;
 
 /// Number of decimals for factory-created GM, USDon, and portfolio mints
 pub const GM_TOKEN_DECIMALS: u8 = 9;
+/// Number of decimals for USDY tokens
+pub const USDY_DECIMALS: u8 = 6;
 
 // SCALING FACTORS
 
@@ -94,3 +108,8 @@ pub const SYMBOL_MAX_LENGTH: usize = 19;
 
 /// The maximum length for a token name or URI
 pub const NAME_AND_URI_MAX_LENGTH: usize = 256;
+
+pub const E6: u128 = 1_000_000;
+pub const E9: u128 = 1_000_000_000;
+pub const E12: u128 = 1_000_000_000_000;
+pub const BPS: u128 = 10_000;

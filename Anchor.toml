@@ -12,15 +12,19 @@ members = [
 ]
 
 [programs.mainnet]
+continuous_price_oracle = "pL3mRQEjGHJqmEXhEcwJC8tEUKYGtuAP1yDNneXondo"
 ondo_gm = "XzTT4XB8m7sLD2xi6snefSasaswsKCxx5Tifjondogm"
 
 [programs.testnet]
+continuous_price_oracle = "qVJs2tU9NZjRVEX4fm6NpowXDkDe1Vvnap4d1zXondo"
 ondo_gm = "xoVUinQWoi4Bxre6oqEJHp9WrJaHacs74gtYtondogm"
 
 [programs.devnet]
+continuous_price_oracle = "HrEMY4h5P32NWPfAQysJkmhThGgpSV42uTqtX1UgW81C"
 ondo_gm = "sSV6QQi2UTvjmPx4UMLDFJas9CQE3VmBz64wPJHN1gm"
 
 [programs.localnet]
+continuous_price_oracle = "FCqjKwX1GwyJrGFVoQaagsTznFH8bKYoYcAWyGh7FrHv"
 ondo_gm = "9ZtajufGgF66yPKmQSq4gCUavfCJjGUBeeQV5hAkNtS1"
 
 [registry]

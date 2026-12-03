@@ -6,6 +6,7 @@ pub mod roles;
 pub mod sanity_check;
 pub mod token_limit;
 pub mod usdon_manager;
+pub mod usdy_instant_manager;
 pub mod whitelist;
 
 pub use attestation::*;
@@ -16,4 +17,5 @@ pub use roles::*;
 pub use sanity_check::*;
 pub use token_limit::*;
 pub use usdon_manager::*;
+pub use usdy_instant_manager::*;
 pub use whitelist::*;

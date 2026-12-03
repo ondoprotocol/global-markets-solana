@@ -92,7 +92,29 @@ pub mod ondo_gm {
         )
     }
 
-    /// Enable or disable the USDC oracle guard for GM and portfolio USDC trades
+    /// Initialize the USDY instant manager state
+    ///
+    /// Records the existing USDY mint (6 decimals; the pinned `USDY_MINT` on mainnet and
+    /// testnet builds), its token program and oracle, and the minimums, with zero fees and
+    /// both directions unpaused. `minimum_rwa_price` is USD with 18 decimals; the two
+    /// minimums are USD with 9 decimals; any value is accepted, and 0 disables each. USDY is
+    /// a classic SPL Token mint, so unlike GM it has no factory and no Token-2022 pause.
+    /// Signer must have the ADMIN_ROLE_USDY_MANAGER role
+    pub fn initialize_usdy_instant_manager(
+        ctx: Context<InitializeUSDYInstantManager>,
+        minimum_rwa_price: u128,
+        minimum_deposit_usd: u64,
+        minimum_redemption_usd: u64,
+    ) -> Result<()> {
+        ctx.accounts.initialize_usdy_instant_manager(
+            minimum_rwa_price,
+            minimum_deposit_usd,
+            minimum_redemption_usd,
+            &ctx.bumps,
+        )
+    }
+
+    /// Enable or disable the USDC oracle guard for GM, portfolio and USDY USDC trades
     /// Signer must have the ADMIN_ROLE_USDON_MANAGER role
     pub fn enable_oracle_price(ctx: Context<USDonManagerAdmin>, is_enabled: bool) -> Result<()> {
         ctx.accounts.enable_oracle_price(is_enabled)
@@ -155,6 +177,7 @@ pub mod ondo_gm {
 
     /// Update token-level rate limits
     /// Signer must have the ADMIN_ROLE_TOKEN_LIMIT role
+    /// Resets the token's mint and redemption usage to zero
     pub fn set_token_limit(
         ctx: Context<SetTokenLimit>,
         rate_limit: Option<u64>,
@@ -342,6 +365,41 @@ pub mod ondo_gm {
         )
     }
 
+    /// Mint USDY by paying with USDC
+    ///
+    /// Requires a whitelisted signer, and minting unpaused on both the USDY manager and the
+    /// mint's `TokenLimit`. Prices `deposit_amount` (USDC base units, treated as $1; the USDC
+    /// oracle guard applies when enabled) at the USDY oracle price, takes the mint fee, and
+    /// charges the gross deposit to the user's and the mint's rate limits. Fails with
+    /// `SlippageExceeded` if fewer than `minimum_rwa_received` USDY base units would be
+    /// minted, and with `Expired` once the clock passes `deadline` (Unix seconds; a trade at
+    /// exactly `deadline` succeeds).
+    pub fn usdy_mint(
+        ctx: Context<USDYInstantManager>,
+        deposit_amount: u64,
+        minimum_rwa_received: u64,
+        deadline: i64,
+    ) -> Result<()> {
+        usdy_instant_manager::usdy_mint(ctx, deposit_amount, minimum_rwa_received, deadline)
+    }
+
+    /// Redeem USDY for USDC
+    ///
+    /// Requires a whitelisted signer, and redemption unpaused on both the USDY manager and the
+    /// mint's `TokenLimit`. Prices `usdy_amount` (USDY base units) at the USDY oracle price,
+    /// takes the redemption fee, pays the rest in USDC from the shared vault, and charges the
+    /// gross value to the user's and the mint's rate limits. Fails with `SlippageExceeded` if
+    /// fewer than `minimum_usdc_received` USDC base units would be paid, and with `Expired`
+    /// once the clock passes `deadline` (Unix seconds; a trade at exactly `deadline` succeeds).
+    pub fn usdy_redeem(
+        ctx: Context<USDYInstantManager>,
+        usdy_amount: u64,
+        minimum_usdc_received: u64,
+        deadline: i64,
+    ) -> Result<()> {
+        usdy_instant_manager::usdy_redeem(ctx, usdy_amount, minimum_usdc_received, deadline)
+    }
+
     /// Add an address to the whitelist
     /// Signer must have the ADMIN_ROLE_WHITELIST role
     pub fn add_to_whitelist(
@@ -441,6 +499,22 @@ pub mod ondo_gm {
     /// Signer must have the ADMIN_ROLE_PORTFOLIO_TOKEN role
     pub fn revoke_portfolio_token_role(ctx: Context<PortfolioTokenRevokeRole>) -> Result<()> {
         ctx.accounts.revoke_portfolio_token_role()
+    }
+
+    /// Grants the specified USDYInstantManager role to the user
+    /// Signer must have the ADMIN_ROLE_USDY_MANAGER role
+    pub fn grant_usdy_manager_role(
+        ctx: Context<USDYInstantManagerGrantRole>,
+        role: RoleType,
+        user: Pubkey,
+    ) -> Result<()> {
+        ctx.accounts.grant_usdy_manager_role(role, user, &ctx.bumps)
+    }
+
+    /// Revokes the specified USDYInstantManager role from the user
+    /// Signer must have the ADMIN_ROLE_USDY_MANAGER role
+    pub fn revoke_usdy_manager_role(ctx: Context<USDYInstantManagerRevokeRole>) -> Result<()> {
+        ctx.accounts.revoke_usdy_manager_role()
     }
 
     /// Grants the specified GM Token Factory role to the user
@@ -652,6 +726,54 @@ pub mod ondo_gm {
         ctx.accounts.pause_global_redemption()
     }
 
+    /// Pause USDY minting via the USDYInstantManager (admin function)
+    /// Signer must have the ADMIN_ROLE_USDY_MANAGER role
+    pub fn pause_usdy_instant_manager_minting_admin(
+        ctx: Context<USDYInstantManagerAdmin>,
+    ) -> Result<()> {
+        ctx.accounts.set_pause(Some(true), None)
+    }
+
+    /// Resume USDY minting via the USDYInstantManager
+    /// Signer must have the ADMIN_ROLE_USDY_MANAGER role
+    pub fn resume_usdy_instant_manager_minting(
+        ctx: Context<USDYInstantManagerAdmin>,
+    ) -> Result<()> {
+        ctx.accounts.set_pause(Some(false), None)
+    }
+
+    /// Pause USDY redemption via the USDYInstantManager (admin function)
+    /// Signer must have the ADMIN_ROLE_USDY_MANAGER role
+    pub fn pause_usdy_instant_manager_redemption_admin(
+        ctx: Context<USDYInstantManagerAdmin>,
+    ) -> Result<()> {
+        ctx.accounts.set_pause(None, Some(true))
+    }
+
+    /// Resume USDY redemption via the USDYInstantManager
+    /// Signer must have the ADMIN_ROLE_USDY_MANAGER role
+    pub fn resume_usdy_instant_manager_redemption(
+        ctx: Context<USDYInstantManagerAdmin>,
+    ) -> Result<()> {
+        ctx.accounts.set_pause(None, Some(false))
+    }
+
+    /// Pause USDY minting via the USDYInstantManager
+    /// Signer must have the PAUSER_ROLE_USDY_MANAGER role
+    pub fn pause_usdy_instant_manager_minting(
+        ctx: Context<USDYInstantManagerPauser>,
+    ) -> Result<()> {
+        ctx.accounts.pause_minting()
+    }
+
+    /// Pause USDY redemption via the USDYInstantManager
+    /// Signer must have the PAUSER_ROLE_USDY_MANAGER role
+    pub fn pause_usdy_instant_manager_redemption(
+        ctx: Context<USDYInstantManagerPauser>,
+    ) -> Result<()> {
+        ctx.accounts.pause_redemption()
+    }
+
     // Token Redemption - 1 permissioned pause, 2 admin pause/resume
 
     /// Pause redemptions for a specific token
@@ -697,6 +819,7 @@ pub mod ondo_gm {
 
     /// Set rate limit for a user
     /// Signer must have the ADMIN_ROLE_USER_LIMIT role
+    /// Resets the user's mint and redemption usage to zero
     pub fn set_ondo_user_limits(
         ctx: Context<SetUserLimits>,
         rate_limit: u64,
@@ -928,5 +1051,38 @@ pub mod ondo_gm {
     ) -> Result<()> {
         ctx.accounts
             .batch_close_attestation_accounts(ctx.remaining_accounts)
+    }
+
+    /// Set the mint and/or redemption fee (bps)
+    ///
+    /// Signer must have the ADMIN_ROLE_USDY_MANAGER role
+    pub fn usdy_manager_set_fees(
+        ctx: Context<USDYInstantManagerAdmin>,
+        mint_fee_bps: Option<u64>,
+        redemption_fee_bps: Option<u64>,
+    ) -> Result<()> {
+        ctx.accounts.set_fees(mint_fee_bps, redemption_fee_bps)
+    }
+
+    /// Set the minimum deposit and/or redemption amount (USD, 9 decimals)
+    ///
+    /// Signer must have the ADMIN_ROLE_USDY_MANAGER role
+    pub fn usdy_manager_set_minimums(
+        ctx: Context<USDYInstantManagerAdmin>,
+        minimum_deposit_usd: Option<u64>,
+        minimum_redemption_usd: Option<u64>,
+    ) -> Result<()> {
+        ctx.accounts
+            .set_minimums(minimum_deposit_usd, minimum_redemption_usd)
+    }
+
+    /// Set the USDY price floor (USD, 18 decimals)
+    ///
+    /// Signer must have the ADMIN_ROLE_USDY_MANAGER role
+    pub fn usdy_manager_set_minimum_rwa_price(
+        ctx: Context<USDYInstantManagerAdmin>,
+        minimum_rwa_price: u128,
+    ) -> Result<()> {
+        ctx.accounts.set_minimum_rwa_price(minimum_rwa_price)
     }
 }

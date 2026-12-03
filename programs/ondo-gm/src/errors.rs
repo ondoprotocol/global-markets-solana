@@ -104,4 +104,23 @@ pub enum OndoError {
     DigestMismatch,
     #[msg("Recovered address mismatch")]
     AddressMismatch,
+    // USDY instant manager errors: 9000-9099, set by `= 3000` as above.
+    #[msg("Invalid fee")]
+    InvalidFee = 3000,
+    #[msg("The operation produced no output")]
+    ZeroOutput,
+    #[msg("USDY is 6 decimals")]
+    IncorrectDecimals,
+    #[msg("Price below the configured minimum")]
+    RwaPriceTooLow,
+    #[msg("Deposit below the configured minimum")]
+    DepositBelowMinimum,
+    #[msg("Redemption below the configured minimum")]
+    RedemptionBelowMinimum,
+    #[msg("Output below the user's requested minimum")]
+    SlippageExceeded,
+    #[msg("Trade deadline expired")]
+    Expired,
+    #[msg("USDY oracle failed to price; the cause is logged")]
+    OracleReadFailed,
 }
